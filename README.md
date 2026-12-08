@@ -2,6 +2,7 @@
 
 **Author:** Umut Şensöz  
 **Date:** December 8, 2026  
+**Status:** Technical resolution verified; compensation pending  
 **Provider:** ViHyper  
 **Environment:** Windows Server 2012 R2 / VMware ESXi
 
@@ -38,7 +39,7 @@ These commands report ballooning, the memory limit, reservation and hypervisor s
 
 Memory ballooning is a legitimate VMware memory reclamation mechanism. Excessive ballooning can create guest memory pressure and affect application performance. The combination of substantial ballooning, zero reservation and hypervisor swapping warrants investigation.
 
-Potential causes include physical host memory contention, memory overcommitment, resource pool restrictions or incorrect allocation policies. The exact host-side cause remains unverified.
+Potential causes include physical host memory contention, memory overcommitment, resource pool restrictions or incorrect allocation policies. ViHyper subsequently reported that aggregate memory demand on the original physical host exceeded its physical memory capacity and that my VM had no memory reservation. This is the provider's stated root cause; I do not have independent access to host-side metrics.
 
 ## Advertised resource allocation
 
@@ -55,7 +56,24 @@ I submitted a formal support request asking for:
 - A written root-cause analysis.
 - Six months of complimentary service as a proposed goodwill remedy for recurring disruption.
 
-The provider's technical explanation and final resolution were pending at the time of writing.
+## Resolution — December 8, 2026
+
+ViHyper's level-three support team acknowledged the host-side memory contention and stated that the issue was unrelated to my guest operating system or configuration. The provider reported that it live-migrated the VM to a host with adequate memory and configured a full 20,480 MB physical memory reservation.
+
+I repeated the VMware Tools diagnostics after the intervention:
+
+| Metric | Before | After (guest-verified) |
+| --- | ---: | ---: |
+| Memory reservation | 0 MB | 20,480 MB |
+| Memory ballooning | 13,311 MB | 0 MB |
+| Hypervisor swap | 1,032 MB | 0 MB |
+| Memory limit | 20,480 MB | Unlimited (reported as 4294967295 MB) |
+
+The full reservation and elimination of ballooning and hypervisor swap were independently verified from within the VM. The provider stated that the reservation would be retained during future migrations.
+
+I appreciate the technical team's corrective action and written explanation. The immediate technical issue is resolved. The requested six-month complimentary service extension remains pending; no compensation agreement has been confirmed.
+
+The long-term stability of this configuration has not yet been assessed.
 
 ## Lessons for developers
 
@@ -69,4 +87,4 @@ Do not rely solely on the RAM capacity reported inside a guest operating system.
 
 ---
 
-This article documents firsthand observations and technical measurements, not a finding of intentional misconduct or a definitive host-side root cause.
+This article documents firsthand observations and technical measurements, not a finding of intentional misconduct. The host-side explanation is attributed to the provider, while the post-remediation memory statistics were verified inside the guest.
