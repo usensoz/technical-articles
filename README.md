@@ -88,3 +88,7 @@ Do not rely solely on the RAM capacity reported inside a guest operating system.
 ---
 
 This article documents firsthand observations and technical measurements, not a finding of intentional misconduct. The host-side explanation is attributed to the provider, while the post-remediation memory statistics were verified inside the guest.
+
+## Support
+
+If you find my work useful, you can support my technical writing and independent development on [Buy Me a Coffee](https://buymeacoffee.com/usensoz).
